@@ -150,7 +150,7 @@
               </div>
 
               <ul class="chips" aria-label="사용 기술">
-                <li>Java 21</li><li>Spring Boot 3</li><li>Spring Security</li><li>JPA</li><li>QueryDSL</li><li>Oracle 19c</li><li>Redis</li><li>Redisson</li><li>Spring AI</li>
+                <li>Java 21</li><li>Spring Boot 4.1</li><li>Spring Security</li><li>JPA</li><li>QueryDSL</li><li>Oracle</li><li>Redis</li><li>Redisson</li><li>Spring AI</li>
               </ul>
 
               <div class="figs" data-tabs>
@@ -175,8 +175,8 @@
               <div><dt>역할</dt><dd>팀장, 백엔드 코어와 DB</dd></div>
             </dl>
             <div class="stub-links">
-              <a href="https://github.com/munhee777/hotel-booking" target="_blank" rel="noreferrer">GitHub 저장소</a>
-              <a href="https://github.com/munhee777/hotel-booking/tree/develop/docs" target="_blank" rel="noreferrer">제안서와 발표 자료</a>
+              <a href="https://github.com/munhee777/jeju-yaho" target="_blank" rel="noreferrer">GitHub 저장소</a>
+              <a href="https://github.com/munhee777/jeju-yaho/tree/develop/docs" target="_blank" rel="noreferrer">제안서와 발표 자료</a>
               <a href="https://drive.google.com/file/d/1aLvJOjhpbnPIAw_CgQL5NRQCfP8i47C7/view?usp=share_link" target="_blank" rel="noreferrer">시연 영상</a>
             </div>
           </aside>
@@ -212,15 +212,16 @@
             </aside>
           </article>
 
-          <article class="ticket ticket-small" aria-labelledby="springai-title">
+          <article class="ticket ticket-small" aria-labelledby="youthmate-title">
             <div class="ticket-main">
-              <h3 class="ticket-title" id="springai-title">Spring AI 학습</h3>
-              <p class="ticket-desc">Spring AI 기반 멀티 에이전트 서비스 개발 과정을 들으며 생성형 AI 연동과 응답 처리를 구현하고 있습니다.</p>
-              <ul class="chips chips-sm" aria-label="사용 기술"><li>Java</li><li>Spring Boot</li><li>Spring AI</li></ul>
+              <p class="ticket-status">기획 중</p>
+              <h3 class="ticket-title" id="youthmate-title">YouthMate</h3>
+              <p class="ticket-desc">청년 정책과 지원 정보를 바탕으로 받을 수 있는 혜택을 찾고, 필요 서류와 신청서 초안 준비까지 돕는 AI 플랫폼입니다. 지금은 MVP 범위를 정리하는 기획 단계입니다.</p>
+              <ul class="chips chips-sm" aria-label="사용 기술"><li>Java 21</li><li>Spring Boot</li><li>Spring AI</li><li>React</li><li>PostgreSQL</li></ul>
             </div>
             <aside class="ticket-stub">
               <div class="stub-links">
-                <a href="https://github.com/munhee777?tab=repositories" target="_blank" rel="noreferrer">공개 저장소 목록</a>
+                <a href="https://github.com/munhee777/youthmate" target="_blank" rel="noreferrer">GitHub 저장소</a>
               </div>
             </aside>
           </article>
@@ -239,7 +240,7 @@
             <li class="step"><b>조치</b><p>커넥션 풀을 50개로 조정하고, 메인 API에 Redis 캐시를 붙였습니다. 캐시 웜업으로 캐시가 비는 순간 요청이 한꺼번에 DB로 몰리는 스탬피드도 줄였습니다.</p></li>
             <li class="step"><b>결과</b><p>평균 응답 시간 226ms, 처리량 초당 약 439건을 기록했습니다.</p></li>
           </ol>
-          <p class="latency-source">발표 자료의 k6 측정 기록 기준입니다. 측정 조건은 <a href="https://github.com/munhee777/hotel-booking/blob/develop/docs/jeju-presentation-draft.pdf" target="_blank" rel="noreferrer">발표 자료</a>에서 볼 수 있습니다.</p>
+          <p class="latency-source">발표 자료의 k6 측정 기록 기준입니다. 측정 조건은 <a href="https://github.com/munhee777/jeju-yaho/blob/develop/docs/jeju-presentation.pdf" target="_blank" rel="noreferrer">발표 자료</a>에서 볼 수 있습니다.</p>
         </div>
 
         <div class="latency-visual" aria-hidden="true">
@@ -365,12 +366,11 @@
       </div>
     </section>
 
-    <!-- ───────────── 정보: 상품 정보 고시 표 형식 ───────────── -->
+    <!-- ───────────── 정보 ───────────── -->
     <section class="spec" id="spec" aria-labelledby="spec-title">
       <div class="wrap spec-inner">
         <div class="sec-head spec-head">
-          <h2 class="sec-title" id="spec-title">개발자 정보 고시</h2>
-          <p class="sec-lede">쇼핑몰 상품 상세의 정보 고시 표처럼, 확인하실 내용을 한 장에 모았습니다.</p>
+          <h2 class="sec-title" id="spec-title">About Me</h2>
         </div>
         <table class="spec-table">
           <caption class="visually-hidden">조문희 개발자 정보</caption>
@@ -406,7 +406,6 @@
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <p>© 2026 조문희</p>
-      <p>GSAP와 Lenis로 움직이고, Wanted Sans와 Big Shoulders로 썼습니다. <a href="https://github.com/munhee777/munhee777.github.io#readme" target="_blank" rel="noreferrer">만든 방법</a></p>
     </div>
   </footer>
 </body>
