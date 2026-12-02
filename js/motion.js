@@ -3,7 +3,7 @@
  *
  * 움직임은 세 군데에만 쓴다.
  *   1) 첫 화면 등장: 한 번의 짜인 시퀀스
- *   2) 성능 개선 섹션: 스크롤로 동시 1,000명 메인 목록 5.2초 → 0.4초 과정을 재생 (데스크톱에서 고정)
+ *   2) 성능 개선 탭: 열 때마다 동시 1,000명 메인 목록 5.2초 → 0.4초 과정을 재생
  *   3) 사용자 동작에 대한 반응: 시뮬레이션, 아코디언, 버튼
  * 콘텐츠는 이 파일 없이도 모두 보이고, prefers-reduced-motion이면 모션을 끈다.
  * 규칙은 GreenSock 공식 gsap-skills(core, timeline, scrolltrigger, plugins, performance)를 따른다.
@@ -143,10 +143,11 @@
     });
   }
 
-  // ---------- 성능 개선 고정 구간보다 위쪽: 01 소개, 02 제주 야호 ----------
-  function upperChapters() {
-    revealTitles(['about-title', 'jeju-title']);
-    printTickets('#jeju .ticket');
+  // ---------- 장 제목과 프로젝트 블록 ----------
+  // 숨은 탭 안의 티켓은 화면에 들어오는 순간이 없으므로, 탭 묶음 전체를 한 장으로 인쇄한다
+  function chapters() {
+    revealTitles(['about-title', 'jeju-title', 'pair-title', 'more-title', 'contact-title']);
+    printTickets('[data-tabs], #more .ticket');
 
     var cover = document.querySelector('.ticket-cover img');
     if (cover) {
@@ -159,8 +160,8 @@
     }
   }
 
-  // ---------- 2) 성능 개선: 스크롤로 재생 ----------
-  function latencyStory(pin) {
+  // ---------- 2) 성능 개선: 탭을 열 때마다 과정을 재생 ----------
+  function latencyStory() {
     var sec = document.querySelector('.latency');
     if (!sec) return null;
 
@@ -187,39 +188,19 @@
       });
     }
 
-    if (!pin) {
-      // 모바일·낮은 화면: 고정하지 않고 화면에 들어올 때 한 번 재생
-      render();
-      gsap.set(fill, { scaleX: 1 });
-      gsap.set(sizeBar, { scaleX: 1 });
-      gsap.timeline({ scrollTrigger: { trigger: '.latency-visual', start: 'top 78%', once: true } })
-        .to(s, { ms: 400, tps: 2412, kb: 137, duration: 1.8, ease: 'power3.inOut', onUpdate: render }, 0)
-        .to(fill, { scaleX: 400 / FULL_MS, duration: 1.8, ease: 'power3.inOut' }, 0)
-        .to(sizeBar, { scaleX: 137 / FULL_KB, duration: 1.8, ease: 'power3.inOut' }, 0);
-      return null;
-    }
-
-    sec.classList.add('is-scrubbing');
+    sec.classList.add('is-story');
     gsap.set(fill, { scaleX: 0, backgroundColor: color.stop });
     gsap.set(sizeBar, { scaleX: 1 });
     render();
     setStep(0);
 
     var tl = gsap.timeline({
+      paused: true,
       defaults: { ease: 'none' },
       onUpdate: function () {
         var t = tl.time();
         setStep(t < 1 ? 0 : t < 2.1 ? 1 : t < 3.2 ? 2 : 3);
         render();
-      },
-      scrollTrigger: {
-        trigger: sec,
-        start: 'top top',
-        end: function () { return '+=' + Math.round(window.innerHeight * 2.4); },
-        pin: true,
-        scrub: 0.6,
-        anticipatePin: 1,
-        invalidateOnRefresh: true,
       },
     });
 
@@ -232,13 +213,10 @@
       .to(fill, { scaleX: 400 / FULL_MS, duration: 0.9, ease: 'power2.inOut' }, 3.3)
       .to({}, { duration: 0.45 });
 
-    return function () { sec.classList.remove('is-scrubbing'); setStep(-1); };
-  }
+    var play = function () { tl.restart(); };
+    sec.addEventListener('tab:show', play);
 
-  // 고정 구간 아래쪽(03~05): 고정 구간이 만든 여백까지 계산되도록 그 뒤에 만든다
-  function lowerChapters() {
-    revealTitles(['pair-title', 'more-title', 'contact-title']);
-    printTickets('#pair .ticket, #more .ticket');
+    return function () { sec.removeEventListener('tab:show', play); sec.classList.remove('is-story'); setStep(-1); };
   }
 
   // ---------- 3) 버튼이 커서 쪽으로 살짝 끌려온다 (화면당 1~2개만) ----------
@@ -278,27 +256,17 @@
       emit('intro:done');
     });
 
-    // 페이지 위쪽부터 순서대로 만든다 (ScrollTrigger는 생성 순서대로 위치를 다시 잰다)
     mm.add('(prefers-reduced-motion: no-preference)', function () {
       var offScroll = smoothScroll();
       intro();
-      upperChapters();
+      chapters();
+      var offLatency = latencyStory();
       var offMagnetic = window.matchMedia('(hover: hover) and (pointer: fine)').matches ? magnetic() : null;
       return function () {
         if (offScroll) offScroll();
+        if (offLatency) offLatency();
         if (offMagnetic) offMagnetic();
       };
-    });
-
-    // 화면 크기가 기준을 넘나들면 이 부분만 되돌리고 다시 만든다
-    mm.add({
-      motion: '(prefers-reduced-motion: no-preference)',
-      pin: '(min-width: 900px) and (min-height: 700px)',
-    }, function (context) {
-      if (!context.conditions.motion) return undefined;
-      var off = latencyStory(context.conditions.pin);
-      lowerChapters();
-      return off || undefined;
     });
 
     ScrollTrigger.refresh();

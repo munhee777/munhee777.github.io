@@ -458,7 +458,6 @@ html.lenis, html.lenis body { height: auto; }
 }
 .ch-keys small { margin-left: .08em; color: var(--ink-2); font-size: .42em; font-weight: 800; }
 
-.sub { margin-top: clamp(56px, 8vh, 88px); }
 .sub-title {
   display: flex;
   align-items: baseline;
@@ -471,7 +470,6 @@ html.lenis, html.lenis body { height: auto; }
   line-height: 1.3;
   letter-spacing: -.03em;
 }
-.sub-num { flex: none; color: var(--go); font-family: var(--num); font-weight: 800; }
 .sub-lede { margin: -8px 0 22px; color: var(--ink-2); font-size: 16px; }
 
 .case {
@@ -480,6 +478,50 @@ html.lenis, html.lenis body { height: auto; }
   gap: clamp(24px, 4vw, 48px);
   align-items: start;
 }
+/* ---------- 프로젝트 안의 탭 ---------- */
+.tabs {
+  display: flex;
+  gap: 4px;
+  width: max-content;
+  max-width: 100%;
+  margin-bottom: 16px;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-radius: var(--r-pill);
+  background: var(--shade);
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tabs [role="tab"] {
+  flex: none;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color .2s, color .2s, box-shadow .2s;
+}
+.tabs [role="tab"]:hover { color: var(--ink); }
+.tabs [role="tab"][aria-selected="true"] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(13, 15, 20, .14);
+}
+.tab-panel[hidden] { display: none; }
+.panel-card {
+  padding: clamp(24px, 3vw, 40px);
+  border-radius: var(--r-ticket);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.panel-card .text-link { margin: 18px 0 0; }
+.list-2col { columns: 2 22em; column-gap: 36px; }
+.list-2col li { break-inside: avoid; }
+
 .fig-case { margin: 0; aspect-ratio: 80 / 49; } /* 측정 그림 1600×980 */
 
 /* ---------- tickets ---------- */
@@ -637,24 +679,11 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 /* ---------- latency (스크롤 재생) ---------- */
-.latency {
-  margin-top: clamp(56px, 8vh, 88px);
-  padding-block: var(--section);
-  background: var(--card);
-  box-shadow: 0 -1px 0 var(--line), 0 1px 0 var(--line);
-}
 .latency-inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   gap: clamp(32px, 6vw, 96px);
   align-items: center;
-}
-/* 스크롤 고정 중에는 한 화면 안에 다 들어오게 */
-.latency.is-scrubbing {
-  display: flex;
-  align-items: center;
-  min-height: 100vh;
-  padding-block: calc(var(--header-h) + 20px) 36px;
 }
 
 .steps {
@@ -686,13 +715,13 @@ html.lenis, html.lenis body { height: auto; }
 .step b { font-weight: 750; }
 .step p { grid-column: 2; color: var(--ink-2); font-size: 15.5px; line-height: 1.6; }
 
-/* 데스크톱에서 스크롤로 재생할 때만 단계 강조를 켠다 */
-.latency.is-scrubbing .step { color: var(--ink-2); }
-.latency.is-scrubbing .step::before { color: var(--line-2); }
-.latency.is-scrubbing .step.is-done::before { color: var(--ink-2); }
-.latency.is-scrubbing .step.is-active { color: var(--ink); }
-.latency.is-scrubbing .step.is-active::before { color: var(--go); }
-.latency.is-scrubbing .step::after {
+/* 탭을 열어 과정을 재생할 때만 단계 강조를 켠다 */
+.latency.is-story .step { color: var(--ink-2); }
+.latency.is-story .step::before { color: var(--line-2); }
+.latency.is-story .step.is-done::before { color: var(--ink-2); }
+.latency.is-story .step.is-active { color: var(--ink); }
+.latency.is-story .step.is-active::before { color: var(--go); }
+.latency.is-story .step::after {
   content: "";
   position: absolute;
   left: -14px; top: 14px; bottom: 14px;
@@ -702,7 +731,7 @@ html.lenis, html.lenis body { height: auto; }
   transform: scaleY(0);
   transition: transform .35s cubic-bezier(.2, .8, .2, 1);
 }
-.latency.is-scrubbing .step.is-active::after { transform: scaleY(1); }
+.latency.is-story .step.is-active::after { transform: scaleY(1); }
 
 .latency-source { margin-top: 18px; color: var(--ink-2); font-size: 14px; }
 .latency-source a { font-weight: 650; text-underline-offset: 4px; }
@@ -712,7 +741,7 @@ html.lenis, html.lenis body { height: auto; }
   display: block;
   margin-top: 6px;
   font-family: var(--num);
-  font-size: clamp(96px, min(12vw, 21vh), 196px);
+  font-size: clamp(88px, 10vw, 156px);
   font-weight: 900;
   line-height: .84;
   font-variant-numeric: tabular-nums;
@@ -930,6 +959,7 @@ html.lenis, html.lenis body { height: auto; }
 
   .latency-inner,
   .case { grid-template-columns: minmax(0, 1fr); }
+  .latency-visual { order: -1; } /* 탭을 열면 재생되는 그래프가 먼저 보이게 */
   .nav-wide { display: none; }
 }
 
@@ -945,6 +975,8 @@ html.lenis, html.lenis body { height: auto; }
 
 @media (max-width: 560px) {
   .nav-num { display: none; }
+  .tabs { width: 100%; }
+  .tabs [role="tab"] { flex: 1 0 auto; min-height: 40px; padding: 0 8px; font-size: 13.5px; }
   .stage-bar { flex-wrap: wrap; padding: 10px 10px 10px 16px; }
   .stage-foot { padding: 14px 16px; }
   .stage-actions .btn { width: 100%; }

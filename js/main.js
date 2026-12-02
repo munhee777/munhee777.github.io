@@ -1,6 +1,6 @@
 /*
  * main.js — 모션과 상관없이 늘 동작해야 하는 화면 동작
- * 헤더 상태, 현재 장 표시, 문제 해결 아코디언, 처리량 격자
+ * 헤더 상태, 현재 장 표시, 프로젝트 탭, 문제 해결 아코디언, 처리량 격자
  */
 (function () {
   'use strict';
@@ -44,6 +44,45 @@
       // 패널 높이가 바뀌면 아래쪽 스크롤 트리거 위치를 다시 잰다
       setTimeout(refreshTriggers, 480);
     });
+  });
+
+  // ---------- 프로젝트 안의 탭 (좌우 화살표로도 이동) ----------
+  document.querySelectorAll('[data-tabs]').forEach(function (wrap) {
+    var tabs = Array.prototype.slice.call(wrap.querySelectorAll('[role="tab"]'));
+    function select(tab) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        var panel = document.getElementById(t.getAttribute('aria-controls'));
+        var wasHidden = panel.hidden;
+        panel.hidden = !on;
+        if (!on || !wasHidden) return;
+        if (window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          window.gsap.fromTo(panel, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out' });
+        }
+        panel.dispatchEvent(new CustomEvent('tab:show'));
+      });
+      refreshTriggers(); // 패널 높이가 바뀌면 아래쪽 스크롤 트리거 위치를 다시 잰다
+    }
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener('click', function () { select(tab); });
+      tab.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        var next = tabs[(index + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        next.focus();
+        select(next);
+      });
+    });
+  });
+
+  // 숨은 탭 안을 가리키는 링크는 그 탭을 먼저 연다 (motion.js의 부드러운 스크롤보다 먼저 등록돼 먼저 실행된다)
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest && e.target.closest('a[href^="#"]');
+    var target = link && link.getAttribute('href').length > 1 && document.getElementById(link.getAttribute('href').slice(1));
+    var panel = target && target.closest('[role="tabpanel"]');
+    if (panel && panel.hidden) document.querySelector('[aria-controls="' + panel.id + '"]').click();
   });
 
   // ---------- 초당 처리량 격자 (칸 하나 = 초당 6건) ----------
