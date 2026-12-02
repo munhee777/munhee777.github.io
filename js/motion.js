@@ -146,8 +146,8 @@
   // ---------- 장 제목과 프로젝트 블록 ----------
   // 숨은 탭 안의 티켓은 화면에 들어오는 순간이 없으므로, 탭 묶음 전체를 한 장으로 인쇄한다
   function chapters() {
-    revealTitles(['about-title', 'jeju-title', 'pair-title', 'more-title', 'contact-title']);
-    printTickets('[data-tabs], #more .ticket');
+    revealTitles(['about-title', 'jeju-title', 'pair-title', 'youthmate-title', 'contact-title']);
+    printTickets('[data-tabs], #youthmate .ticket');
 
     var cover = document.querySelector('.ticket-cover img');
     if (cover) {
