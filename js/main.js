@@ -73,17 +73,7 @@
     });
   });
 
-  // ---------- 커넥션 풀 칸 50개 ----------
-  var pool = document.querySelector('[data-pool]');
-  if (pool) {
-    for (var s = 0; s < 50; s++) {
-      var slot = document.createElement('i');
-      slot.className = s < 10 ? 'pool-slot' : 'pool-slot is-extra';
-      pool.appendChild(slot);
-    }
-  }
-
-  // ---------- 초당 처리량 격자: 칸 하나가 요청 하나 ----------
+  // ---------- 초당 처리량 격자 (칸 하나 = 초당 6건) ----------
   // 정해진 무작위 순서로 켜져서 숫자가 늘수록 화면이 고르게 채워진다
   function TpsGrid(canvas) {
     var ctx = canvas.getContext('2d');
@@ -99,7 +89,7 @@
     }
     order.forEach(function (cell, position) { rank[cell] = position; });
 
-    var lit = Number(canvas.getAttribute('data-lit')) || 439;
+    var lit = Number(canvas.getAttribute('data-lit')) || 0;
     var colors = {};
     function readColors() {
       var cs = getComputedStyle(canvas);

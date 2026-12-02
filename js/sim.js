@@ -126,9 +126,9 @@
     var room = 0.86 * X - 0.5 * X;
     G.rowGap = Math.min(G.spacing * 1.25, room / Math.max(1, rowsNeeded - 1));
 
-    // 객실 카드: 흐름 방향 2칸 × 직각 방향 3칸
-    var nm = 2, nc = 3, gap = Math.max(6, G.r * 2.6);
-    var rmSpan = (G.rooms.m1 - G.rooms.m0) * L, rcSpan = 0.66 * X;
+    // 객실 카드: 흐름 방향 2칸 × 직각 방향은 객실 수에 맞춰 (10개면 5칸)
+    var nm = 2, nc = Math.ceil(STOCK / nm), gap = Math.max(6, G.r * 2.6);
+    var rmSpan = (G.rooms.m1 - G.rooms.m0) * L, rcSpan = Math.min(0.86, 0.2 + 0.13 * nc) * X;
     var cellM = (rmSpan - gap * (nm - 1)) / nm, cellC = (rcSpan - gap * (nc - 1)) / nc;
     var cardM, cardC;
     if (vertical) { cardC = Math.min(cellC, 96); cardM = Math.min(cellM, cardC * 0.62); }

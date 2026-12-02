@@ -26,7 +26,7 @@
 
   var DEFAULTS = {
     users: 100,
-    stock: 6,
+    stock: 10,
     lock: true,
     launchSpread: 0.7,        // 초: 사용자들이 버튼을 누르는 시점이 흩어진 정도
     flight: [0.55, 0.95],     // 초: 요청이 서버에 닿기까지

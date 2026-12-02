@@ -3,7 +3,7 @@
  *
  * 움직임은 세 군데에만 쓴다.
  *   1) 첫 화면 등장: 한 번의 짜인 시퀀스
- *   2) 성능 개선 섹션: 스크롤로 9.01초 → 226ms 과정을 재생 (데스크톱에서 고정)
+ *   2) 성능 개선 섹션: 스크롤로 동시 1,000명 메인 목록 5.2초 → 0.4초 과정을 재생 (데스크톱에서 고정)
  *   3) 사용자 동작에 대한 반응: 시뮬레이션, 탭, 아코디언, 버튼
  * 콘텐츠는 이 파일 없이도 모두 보이고, prefers-reduced-motion이면 모션을 끈다.
  * 규칙은 GreenSock 공식 gsap-skills(core, timeline, scrolltrigger, plugins, performance)를 따른다.
@@ -158,23 +158,19 @@
 
     var steps = gsap.utils.toArray('.step', sec);
     var valueEl = sec.querySelector('[data-latency-value]');
-    var unitEl = sec.querySelector('[data-latency-unit]');
-    var fill = sec.querySelector('.bar-fill');
-    var poolEl = sec.querySelector('[data-pool-size]');
-    var base = gsap.utils.toArray('.pool-slot:not(.is-extra)', sec);
-    var extra = gsap.utils.toArray('.pool-slot.is-extra', sec);
-    var cache = sec.querySelector('.cache-badge');
+    var fill = sec.querySelector('[data-latency-bar]');
+    var sizeEl = sec.querySelector('[data-size]');
+    var sizeBar = sec.querySelector('[data-size-bar]');
     var tpsEl = sec.querySelector('[data-tps]');
-    var color = { go: cssColor('--go', '#2440FF'), stop: cssColor('--stop', '#E23A2B'), card: cssColor('--card', '#FFFFFF') };
-    var after = 226 / 9010;
-    var s = { ms: 9010, tps: 10, pool: 10 };
+    var color = { go: cssColor('--go', '#2440FF'), stop: cssColor('--stop', '#E23A2B') };
+    var FULL_MS = 5200, FULL_KB = 232, PER_CELL = 6; // 막대 끝 = 캐시 없음 5.2초 / 처음 응답 232KB, 격자 칸 하나 = 초당 6건
+    var s = { ms: 5200, tps: 184, kb: 232 };
 
     function render() {
-      if (s.ms >= 1000) { valueEl.textContent = (s.ms / 1000).toFixed(2); unitEl.textContent = 's'; }
-      else { valueEl.textContent = String(Math.round(s.ms)); unitEl.textContent = 'ms'; }
-      poolEl.textContent = String(Math.round(s.pool));
-      tpsEl.textContent = String(Math.round(s.tps));
-      if (window.tpsGrid) window.tpsGrid.draw(Math.round(s.tps));
+      valueEl.textContent = (s.ms / 1000).toFixed(1);
+      sizeEl.textContent = String(Math.round(s.kb));
+      tpsEl.textContent = Math.round(s.tps).toLocaleString('ko-KR');
+      if (window.tpsGrid) window.tpsGrid.draw(Math.round(s.tps / PER_CELL));
     }
     function setStep(active) {
       steps.forEach(function (step, k) {
@@ -185,19 +181,19 @@
 
     if (!pin) {
       // 모바일·낮은 화면: 고정하지 않고 화면에 들어올 때 한 번 재생
-      s.pool = 50;
       render();
       gsap.set(fill, { scaleX: 1 });
+      gsap.set(sizeBar, { scaleX: 1 });
       gsap.timeline({ scrollTrigger: { trigger: '.latency-visual', start: 'top 78%', once: true } })
-        .to(s, { ms: 226, tps: 439, duration: 1.8, ease: 'power3.inOut', onUpdate: render }, 0)
-        .to(fill, { scaleX: after, duration: 1.8, ease: 'power3.inOut' }, 0);
+        .to(s, { ms: 400, tps: 2412, kb: 137, duration: 1.8, ease: 'power3.inOut', onUpdate: render }, 0)
+        .to(fill, { scaleX: 400 / FULL_MS, duration: 1.8, ease: 'power3.inOut' }, 0)
+        .to(sizeBar, { scaleX: 137 / FULL_KB, duration: 1.8, ease: 'power3.inOut' }, 0);
       return null;
     }
 
     sec.classList.add('is-scrubbing');
     gsap.set(fill, { scaleX: 0, backgroundColor: color.stop });
-    gsap.set(extra, { autoAlpha: 0, scale: 0.4 });
-    gsap.set(cache, { autoAlpha: 0 });
+    gsap.set(sizeBar, { scaleX: 1 });
     render();
     setStep(0);
 
@@ -205,7 +201,7 @@
       defaults: { ease: 'none' },
       onUpdate: function () {
         var t = tl.time();
-        setStep(t < 1 ? 0 : t < 2 ? 1 : t < 3.15 ? 2 : 3);
+        setStep(t < 1 ? 0 : t < 2.1 ? 1 : t < 3.2 ? 2 : 3);
         render();
       },
       scrollTrigger: {
@@ -219,15 +215,13 @@
       },
     });
 
-    tl.to(fill, { scaleX: 1, duration: 1, ease: 'power1.inOut' }, 0)                 // 측정: 9초짜리 응답이 차오른다
-      .to(base, { backgroundColor: color.stop, stagger: 0.05, duration: 0.35 }, 1.05) // 원인: 커넥션 10개가 모두 사용 중
-      .to(s, { pool: 50, duration: 0.6, ease: 'power2.out' }, 2.05)                  // 조치: 풀 50개
-      .to(extra, { autoAlpha: 1, scale: 1, stagger: 0.012, duration: 0.3 }, 2.05)
-      .to(base, { backgroundColor: color.card, duration: 0.3 }, 2.45)
-      .to(cache, { autoAlpha: 1, duration: 0.3 }, 2.5)                               // 조치: Redis 캐시
-      .to(fill, { backgroundColor: color.go, duration: 0.3 }, 2.6)
-      .to(s, { ms: 226, tps: 439, duration: 1, ease: 'power2.inOut' }, 3.2)          // 결과
-      .to(fill, { scaleX: after, duration: 1, ease: 'power2.inOut' }, 3.2)
+    tl.to(fill, { scaleX: 1, duration: 1, ease: 'power1.inOut' }, 0)                          // 측정: 5.2초짜리 응답이 차오른다
+      .to(s, { ms: 500, tps: 1987, duration: 0.9, ease: 'power2.inOut' }, 1.1)               // 캐시
+      .to(fill, { scaleX: 500 / FULL_MS, backgroundColor: color.go, duration: 0.9, ease: 'power2.inOut' }, 1.1)
+      .to(s, { kb: 137, duration: 0.9, ease: 'power2.inOut' }, 2.2)                          // 최종 개선: 응답 크기
+      .to(sizeBar, { scaleX: 137 / FULL_KB, duration: 0.9, ease: 'power2.inOut' }, 2.2)
+      .to(s, { ms: 400, tps: 2412, duration: 0.9, ease: 'power2.inOut' }, 3.3)               // 결과
+      .to(fill, { scaleX: 400 / FULL_MS, duration: 0.9, ease: 'power2.inOut' }, 3.3)
       .to({}, { duration: 0.45 });
 
     return function () { sec.classList.remove('is-scrubbing'); setStep(-1); };
