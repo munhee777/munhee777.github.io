@@ -546,15 +546,15 @@
 
     // 대기 인원 라벨
     var cr = G.crowd;
-    if (vertical) label('예약 요청 ' + N + '건', 0.5 * W, cr.m1 * H + 12);
-    else label('예약 요청 ' + N + '건', ((cr.m0 + cr.m1) / 2) * W, cr.c1 * H + 18);
+    if (vertical) label('예약 요청 ' + N.toLocaleString('ko-KR') + '건', 0.5 * W, cr.m1 * H + 12);
+    else label('예약 요청 ' + N.toLocaleString('ko-KR') + '건', ((cr.m0 + cr.m1) / 2) * W, cr.c1 * H + 18);
 
     // 락 대기열 인원
     // (몰려오는 요청이 지나가는 폭보다 바깥에 적어 겹치지 않게)
     if (lockOn && model && running) {
       var waiting = model.queue.length;
-      if (vertical) label('대기 ' + waiting + '명', 0.26 * W, ((G.queue.m0 + G.queue.m1) / 2) * H, 'right');
-      else label('대기 ' + waiting + '명', ((G.queue.m0 + G.queue.m1) / 2) * W, 0.3 * H);
+      if (vertical) label('대기 ' + waiting.toLocaleString('ko-KR') + '건', 0.26 * W, ((G.queue.m0 + G.queue.m1) / 2) * H, 'right');
+      else label('대기 ' + waiting.toLocaleString('ko-KR') + '건', ((G.queue.m0 + G.queue.m1) / 2) * W, 0.3 * H);
     }
 
     // 게이트: 락이 있으면 한 줄만 지나가는 좁은 문, 없으면 활짝 열린 문

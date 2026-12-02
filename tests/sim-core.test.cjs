@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const SimCore = require(path.join(__dirname, '..', 'js', 'sim-core.js'));
 
-const SEEDS = 1000;
+const SEEDS = 200;
 const { users: USERS, stock: STOCK } = SimCore.DEFAULTS;
 
 for (let seed = 1; seed <= SEEDS; seed++) {

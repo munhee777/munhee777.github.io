@@ -25,14 +25,14 @@
   }
 
   var DEFAULTS = {
-    users: 100,
+    users: 1000,
     stock: 10,
     lock: true,
     launchSpread: 0.7,        // 초: 사용자들이 버튼을 누르는 시점이 흩어진 정도
     flight: [0.55, 0.95],     // 초: 요청이 서버에 닿기까지
     holdHit: 0.14,            // 초: 락 안에서 재고 확인 + 차감 (재고가 남았을 때)
-    holdMiss: 0.012,          // 초: 락 안에서 재고 0을 확인하고 매진 응답
-    handoff: 0.004,           // 초: 락 반납 뒤 다음 대기자가 획득하기까지
+    holdMiss: 0.0015,         // 초: 락 안에서 재고 0을 확인하고 매진 응답
+    handoff: 0.0005,          // 초: 락 반납 뒤 다음 대기자가 획득하기까지
     processing: [0.1, 0.22],  // 초: 락이 없을 때 재고 확인과 차감 사이의 지연
     tick: 1 / 480,
   };
@@ -144,20 +144,22 @@
     }
 
     if (o.lock) {
-      if (m.holder && t >= m.holder.doneAt) {
-        var released = m.holder;
-        settle(m, released);
-        m.holder = null;
-        m.lockFreeAt = t + o.handoff;
-        emit(m, { type: 'release', id: released.id, index: released.index });
-      }
-      if (!m.holder && m.queue.length && t >= m.lockFreeAt) {
+      // 매진 응답은 tick보다 짧아서, 한 tick 안에서도 반납과 획득이 여러 번 일어난다
+      for (;;) {
+        if (m.holder && t >= m.holder.doneAt) {
+          var released = m.holder;
+          settle(m, released);
+          m.holder = null;
+          m.lockFreeAt = released.doneAt + o.handoff;
+          emit(m, { type: 'release', id: released.id, index: released.index });
+        }
+        if (m.holder || !m.queue.length || t < m.lockFreeAt) break;
         a = m.queue.shift();
         for (i = 0; i < m.queue.length; i++) m.queue[i].queueIndex = i;
         a.queueIndex = -1;
         a.state = 'critical';
         a.readStock = m.stock;
-        a.doneAt = t + (m.stock > 0 ? o.holdHit : o.holdMiss);
+        a.doneAt = Math.max(m.lockFreeAt, a.arriveAt) + (m.stock > 0 ? o.holdHit : o.holdMiss);
         m.holder = a;
         emit(m, { type: 'acquire', id: a.id, index: a.index, read: a.readStock, waiting: m.queue.length });
       }
