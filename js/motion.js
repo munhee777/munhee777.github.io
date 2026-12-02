@@ -4,7 +4,7 @@
  * 움직임은 세 군데에만 쓴다.
  *   1) 첫 화면 등장: 한 번의 짜인 시퀀스
  *   2) 성능 개선 섹션: 스크롤로 동시 1,000명 메인 목록 5.2초 → 0.4초 과정을 재생 (데스크톱에서 고정)
- *   3) 사용자 동작에 대한 반응: 시뮬레이션, 탭, 아코디언, 버튼
+ *   3) 사용자 동작에 대한 반응: 시뮬레이션, 아코디언, 버튼
  * 콘텐츠는 이 파일 없이도 모두 보이고, prefers-reduced-motion이면 모션을 끈다.
  * 규칙은 GreenSock 공식 gsap-skills(core, timeline, scrolltrigger, plugins, performance)를 따른다.
  */
@@ -120,12 +120,10 @@
     });
   }
 
-  // ---------- 작업: 티켓이 프린터에서 나오듯 위에서부터 인쇄된다 ----------
-  function workSection() {
-    var title = document.getElementById('work-title');
-    if (title) revealTitle(title);
-
-    var tickets = gsap.utils.toArray('.ticket');
+  // ---------- 티켓이 프린터에서 나오듯 위에서부터 인쇄된다 ----------
+  function printTickets(selector) {
+    var tickets = gsap.utils.toArray(selector);
+    if (!tickets.length) return;
     var hidden = 'inset(0% 0% 100% 0% round 14px)';
     var shown = 'inset(0% 0% 0% 0% round 14px)';
     gsap.set(tickets, { clipPath: hidden, y: -18 });
@@ -136,6 +134,19 @@
         gsap.to(batch, { clipPath: shown, y: 0, duration: 1.15, ease: 'power3.out', stagger: 0.12, overwrite: true, clearProps: 'clipPath,transform' });
       },
     });
+  }
+
+  function revealTitles(ids) {
+    ids.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) revealTitle(el);
+    });
+  }
+
+  // ---------- 성능 개선 고정 구간보다 위쪽: 01 소개, 02 제주 야호 ----------
+  function upperChapters() {
+    revealTitles(['about-title', 'jeju-title']);
+    printTickets('#jeju .ticket');
 
     var cover = document.querySelector('.ticket-cover img');
     if (cover) {
@@ -152,9 +163,6 @@
   function latencyStory(pin) {
     var sec = document.querySelector('.latency');
     if (!sec) return null;
-
-    var title = document.getElementById('latency-title');
-    if (title) revealTitle(title);
 
     var steps = gsap.utils.toArray('.step', sec);
     var valueEl = sec.querySelector('[data-latency-value]');
@@ -227,12 +235,10 @@
     return function () { sec.classList.remove('is-scrubbing'); setStep(-1); };
   }
 
-  // 성능 개선 섹션 아래 제목들: 고정 구간이 만든 여백까지 계산되도록 그 뒤에 만든다
-  function laterTitles() {
-    ['incidents-title', 'spec-title', 'contact-title'].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) revealTitle(el);
-    });
+  // 고정 구간 아래쪽(03~05): 고정 구간이 만든 여백까지 계산되도록 그 뒤에 만든다
+  function lowerChapters() {
+    revealTitles(['pair-title', 'more-title', 'contact-title']);
+    printTickets('#pair .ticket, #more .ticket');
   }
 
   // ---------- 3) 버튼이 커서 쪽으로 살짝 끌려온다 (화면당 1~2개만) ----------
@@ -276,7 +282,7 @@
     mm.add('(prefers-reduced-motion: no-preference)', function () {
       var offScroll = smoothScroll();
       intro();
-      workSection();
+      upperChapters();
       var offMagnetic = window.matchMedia('(hover: hover) and (pointer: fine)').matches ? magnetic() : null;
       return function () {
         if (offScroll) offScroll();
@@ -291,7 +297,7 @@
     }, function (context) {
       if (!context.conditions.motion) return undefined;
       var off = latencyStory(context.conditions.pin);
-      laterTitles();
+      lowerChapters();
       return off || undefined;
     });
 

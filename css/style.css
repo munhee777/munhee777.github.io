@@ -191,6 +191,8 @@ html.lenis, html.lenis body { height: auto; }
   transition: color .2s;
 }
 .nav a:hover, .nav a.is-active { color: var(--ink); }
+.nav-num { margin-right: 6px; color: var(--ink-3); font-family: var(--mono); font-size: 12px; }
+.nav a.is-active .nav-num { color: var(--go); }
 .nav a.is-active { box-shadow: inset 0 -2px 0 var(--ink); }
 
 /* ---------- hero ---------- */
@@ -423,8 +425,64 @@ html.lenis, html.lenis body { height: auto; }
 .sec-title .line { padding-bottom: .04em; }
 .sec-lede { max-width: 30em; color: var(--ink-2); font-size: 16px; }
 
-/* ---------- work: tickets ---------- */
-.work { padding-block: var(--section); }
+/* ---------- chapter: 모든 장이 같은 틀을 따른다 ---------- */
+.chapter { padding-block: var(--section) 0; }
+.ch-head { margin-bottom: clamp(32px, 5vh, 52px); }
+.ch-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.ch-kicker::after { content: ""; flex: 1; height: 1px; background: var(--line-2); }
+.ch-num { color: var(--go); font-weight: 600; }
+.ch-summary { max-width: 36em; margin-top: 16px; color: var(--ink-2); font-size: 18px; line-height: 1.6; }
+.ch-keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 0 28px;
+  margin: 28px 0 0;
+}
+.ch-keys div { padding-top: 12px; border-top: 2px solid var(--ink); }
+.ch-keys dt { color: var(--ink-2); font-size: 14px; }
+.ch-keys dd {
+  margin: 4px 0 0;
+  font-family: var(--num);
+  font-size: clamp(40px, 4vw, 56px);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.ch-keys small { margin-left: .08em; color: var(--ink-2); font-size: .42em; font-weight: 800; }
+
+.sub { margin-top: clamp(56px, 8vh, 88px); }
+.sub-title {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: clamp(22px, 2.3vw, 30px);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -.03em;
+}
+.sub-num { flex: none; color: var(--go); font-family: var(--num); font-weight: 800; }
+.sub-lede { margin: -8px 0 22px; color: var(--ink-2); font-size: 16px; }
+
+.case {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: start;
+}
+.fig-case { margin: 0; aspect-ratio: 80 / 49; } /* 측정 그림 1600×980 */
+
+/* ---------- tickets ---------- */
 
 /* 테두리를 inset 그림자로 그려야 절취선 홈(::before/::after)이 테두리를 덮을 수 있다 */
 .ticket {
@@ -497,41 +555,14 @@ html.lenis, html.lenis body { height: auto; }
 }
 .chips-sm { margin-top: 18px; }
 
-.figs { margin-top: 32px; }
-.fig-tabs {
-  display: inline-flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: var(--r-pill);
-  background: var(--shade);
-}
-.fig-tabs [role="tab"] {
-  min-height: 38px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: transparent;
-  color: var(--ink-2);
-  font-size: 14px;
-  font-weight: 650;
-  cursor: pointer;
-  transition: background-color .2s, color .2s, box-shadow .2s;
-}
-.fig-tabs [role="tab"][aria-selected="true"] {
-  background: var(--card);
-  color: var(--ink);
-  box-shadow: 0 1px 2px rgba(13, 15, 20, .14);
-}
 .fig {
   margin: 12px 0 0;
-  aspect-ratio: 3 / 2; /* 측정 그림(가로 1.4~1.6배)에 맞춤 */
   overflow: hidden;
   border-radius: 10px;
   background: var(--paper);
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .fig img { width: 100%; height: 100%; object-fit: contain; }
-.fig[hidden] { display: none; }
 
 /* 표 쪽 부분: 점선 절취선과 위아래 반원 홈 */
 .ticket-stub {
@@ -580,22 +611,6 @@ html.lenis, html.lenis body { height: auto; }
 }
 .ticket-row-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-/* 중간 크기 티켓: 커버 이미지 없이, 대표 수치를 크게 */
-.ticket-mid { margin-top: 20px; }
-.ticket-figures { margin: 0; display: grid; align-content: start; }
-.ticket-figures div { padding: 12px 0; border-top: 1px solid var(--line); }
-.ticket-figures div:first-child { border-top: 0; padding-top: 0; }
-.ticket-figures dt { color: var(--ink-2); font-size: 14px; }
-.ticket-figures dd {
-  margin: 2px 0 0;
-  font-family: var(--num);
-  font-size: clamp(40px, 4vw, 56px);
-  font-weight: 900;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-.ticket-figures small { margin-left: .08em; color: var(--ink-2); font-size: .42em; font-weight: 800; }
-
 .ticket-small { grid-template-rows: 1fr auto; }
 .ticket-small .ticket-main { padding: 28px 26px 26px; }
 .ticket-small .ticket-title { font-size: clamp(24px, 2.1vw, 30px); }
@@ -623,6 +638,7 @@ html.lenis, html.lenis body { height: auto; }
 
 /* ---------- latency (스크롤 재생) ---------- */
 .latency {
+  margin-top: clamp(56px, 8vh, 88px);
   padding-block: var(--section);
   background: var(--card);
   box-shadow: 0 -1px 0 var(--line), 0 1px 0 var(--line);
@@ -740,7 +756,6 @@ html.lenis, html.lenis body { height: auto; }
 .tps-grid { display: block; width: 100%; aspect-ratio: 4.5 / 1; margin-top: 10px; }
 
 /* ---------- incidents ---------- */
-.incidents { padding-block: var(--section); }
 .incident-list {
   list-style: none;
   margin: 0;
@@ -822,18 +837,10 @@ html.lenis, html.lenis body { height: auto; }
 .incident-dl dd { margin: 0; color: var(--ink-2); font-size: 16px; }
 .text-link { display: inline-block; margin-bottom: 26px; color: var(--go); }
 
-/* ---------- spec: 정보 고시 표 ---------- */
-.spec { padding-block: 0 var(--section); }
-.spec-inner {
-  display: grid;
-  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
-  gap: clamp(28px, 6vw, 96px);
-  align-items: start;
-}
-.spec-head { display: block; margin: 0; }
-.spec-head .sec-lede { margin-top: 14px; }
+/* ---------- About Me 표 ---------- */
 .spec-table {
   width: 100%;
+  max-width: 920px;
   border-collapse: collapse;
   border-top: 2px solid var(--ink);
   font-size: 16px;
@@ -922,7 +929,8 @@ html.lenis, html.lenis body { height: auto; }
   .ticket-cols { grid-template-columns: minmax(0, 1fr); }
 
   .latency-inner,
-  .spec-inner { grid-template-columns: minmax(0, 1fr); }
+  .case { grid-template-columns: minmax(0, 1fr); }
+  .nav-wide { display: none; }
 }
 
 @media (max-width: 640px) {
@@ -936,7 +944,7 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 @media (max-width: 560px) {
-  .nav-wide { display: none; }
+  .nav-num { display: none; }
   .stage-bar { flex-wrap: wrap; padding: 10px 10px 10px 16px; }
   .stage-foot { padding: 14px 16px; }
   .stage-actions .btn { width: 100%; }
