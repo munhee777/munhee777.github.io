@@ -117,7 +117,7 @@
           <h2 class="sec-title" id="about-title">About Me</h2>
           <p class="ch-summary">주력 기술과 자격, 학력을 한눈에 정리했습니다.</p>
         </header>
-        <p class="about-lede">Oracle DBA 과정에서 DB가 안에서 어떻게 움직이는지, 트랜잭션과 락이 어떻게 동작하는지 공부했습니다.<br>그래서 동시성이나 성능 문제가 보이면 직접 재현해 보고, 고친 뒤에는 숫자로 확인하는 편입니다.</p>
+        <p class="about-lede">Oracle DBA 과정에서 DB가 안에서 어떻게 움직이는지, 트랜잭션과 락이 어떻게 동작하는지 공부했습니다.<br>그래서 문제가 생기면 쿼리 실행 계획부터 락, 캐시까지 어디서 막히는지 직접 찾아보는 편입니다.</p>
         <table class="spec-table">
           <caption class="visually-hidden">조문희 개발자 정보</caption>
           <tbody>
@@ -302,9 +302,9 @@
             </h4>
             <div class="incident-panel" id="inc-bulk"><div class="incident-inner">
               <dl class="incident-dl">
-                <div><dt>문제</dt><dd>숙소와 연결된 재고 수천 건을 지울 때 삭제 쿼리가 한 건씩 반복되어 처리가 느려졌습니다.</dd></div>
+                <div><dt>문제</dt><dd>객실 5개에 90일치 재고를 미리 만들어 두어, 숙소 하나를 지울 때 재고 450건의 삭제 쿼리가 한 건씩 반복됐습니다.</dd></div>
                 <div><dt>해결</dt><dd>외래 키 제약에 맞춰 삭제 순서를 정하고, 벌크 연산과 <code>@Modifying(clearAutomatically = true)</code>를 적용했습니다.</dd></div>
-                <div><dt>결과</dt><dd>연관 데이터를 한 건씩 지우던 흐름을 벌크 삭제로 바꿨습니다.</dd></div>
+                <div><dt>결과</dt><dd>재고 삭제 쿼리가 450번에서 1번으로 줄었습니다.</dd></div>
               </dl>
             </div></div>
           </li>
