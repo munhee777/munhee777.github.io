@@ -630,6 +630,7 @@ html.lenis, html.lenis body { height: auto; }
 .stub-dl dd { margin: 2px 0 0; font-size: 16px; font-weight: 650; line-height: 1.45; }
 
 .stub-links { display: flex; flex-direction: column; gap: 10px; }
+.stub-pending { color: var(--ink-2); font-weight: 650; }
 .stub-links a, .text-link {
   font-weight: 650;
   text-decoration: underline;
