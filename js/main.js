@@ -1,6 +1,6 @@
 /*
  * main.js — 모션과 상관없이 늘 동작해야 하는 화면 동작
- * 헤더 상태, 현재 장 표시, 프로젝트 탭, 문제 해결 아코디언, 처리량 격자
+ * 헤더 상태, 현재 장 표시, 프로젝트 탭, 문제 해결 아코디언, 처리량 격자, 이메일 복사
  */
 (function () {
   'use strict';
@@ -129,6 +129,20 @@
     draw();
     return { draw: draw };
   }
+
+  // ---------- 이메일 복사 ----------
+  document.querySelectorAll('[data-copy]').forEach(function (button) {
+    var label = button.textContent;
+    button.addEventListener('click', function () {
+      if (!navigator.clipboard) { button.textContent = '주소를 직접 복사해 주세요'; return; }
+      navigator.clipboard.writeText(button.getAttribute('data-copy')).then(function () {
+        button.textContent = '복사했습니다';
+      }, function () {
+        button.textContent = '주소를 직접 복사해 주세요';
+      });
+      setTimeout(function () { button.textContent = label; }, 2000);
+    });
+  });
 
   var gridCanvas = document.querySelector('[data-tps-grid]');
   if (gridCanvas && gridCanvas.getContext) window.tpsGrid = TpsGrid(gridCanvas);

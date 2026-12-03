@@ -457,6 +457,7 @@ html.lenis, html.lenis body { height: auto; }
   font-variant-numeric: tabular-nums;
 }
 .ch-keys small { margin-left: .08em; color: var(--ink-2); font-size: .42em; font-weight: 800; }
+.keys-note { margin-top: 14px; color: var(--ink-2); font-size: 14px; }
 
 .sub-title {
   display: flex;
@@ -547,6 +548,7 @@ html.lenis, html.lenis body { height: auto; }
 
 .ticket-body { padding: clamp(24px, 3vw, 40px); }
 .ticket-sub { margin: 8px 0 28px; color: var(--ink-2); font-size: 17px; }
+.ticket-sub:has(+ .ticket-sub) { margin-bottom: 12px; }
 .ticket-cols {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
@@ -827,6 +829,8 @@ html.lenis, html.lenis body { height: auto; }
 .text-link { display: inline-block; margin-bottom: 26px; color: var(--go); }
 
 /* ---------- About Me 표 ---------- */
+.about-lede { max-width: 920px; margin-bottom: 28px; font-size: 18px; font-weight: 600; line-height: 1.7; }
+.spec-label { display: inline-block; min-width: 6.5em; color: var(--ink-2); font-size: 14px; font-weight: 650; }
 .spec-table {
   width: 100%;
   max-width: 920px;
@@ -864,6 +868,8 @@ html.lenis, html.lenis body { height: auto; }
 }
 .contact-lede { margin-top: 22px; color: var(--ink-2); font-size: 18px; }
 .contact-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+.contact-mail { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 20px; font-size: 18px; font-weight: 650; }
+.contact-mail a { text-underline-offset: 4px; }
 
 /* ---------- footer ---------- */
 .site-footer { border-top: 1px solid var(--line); }
