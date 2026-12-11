@@ -3,7 +3,7 @@
  *
  * 움직임은 세 군데에만 쓴다.
  *   1) 첫 화면 등장: 한 번의 짜인 시퀀스
- *   2) 성능 개선 탭: 열 때마다 동시 1,000명 메인 목록 5.2초 → 0.4초 과정을 재생
+ *   2) 성능 개선 탭: 열 때마다 개선 과정을 재생 (제주 야호 메인 목록, pAIr·청년핏 전후 비교)
  *   3) 사용자 동작에 대한 반응: 시뮬레이션, 아코디언, 버튼
  * 콘텐츠는 이 파일 없이도 모두 보이고, prefers-reduced-motion이면 모션을 끈다.
  * 규칙은 GreenSock 공식 gsap-skills(core, timeline, scrolltrigger, plugins, performance)를 따른다.
@@ -219,6 +219,66 @@
     return function () { sec.removeEventListener('tab:show', play); sec.classList.remove('is-story'); setStep(-1); };
   }
 
+  // ---------- 2-2) pAIr·청년핏 성능 탭: 단계마다 data-seq 값으로 막대·숫자·칸이 바뀐다 ----------
+  // 단계 하나 = 1.1초. 막대와 칸은 0에서 시작해 첫 값까지 차오르고, 숫자는 첫 값에서 시작한다.
+  function stories() {
+    var offs = [];
+    var color = { go: cssColor('--go', '#2440FF'), stop: cssColor('--stop', '#E23A2B') };
+    var STEP = 1.1, MOVE = 0.9;
+
+    gsap.utils.toArray('[data-story]').forEach(function (sec) {
+      var steps = gsap.utils.toArray('.step', sec);
+      var n = Math.max(steps.length, 1);
+      var tl = gsap.timeline({
+        paused: true,
+        onUpdate: function () {
+          var active = Math.min(n - 1, Math.floor(tl.time() / STEP));
+          steps.forEach(function (step, k) {
+            step.classList.toggle('is-active', k === active);
+            step.classList.toggle('is-done', k < active);
+          });
+        },
+      });
+
+      gsap.utils.toArray('[data-seq]', sec).forEach(function (el) {
+        var seq = el.getAttribute('data-seq').split(' ').map(Number);
+        var at = function (k) { return seq[Math.min(k, seq.length - 1)]; };
+        var dec = Number(el.getAttribute('data-dec') || 0);
+        var fill = el.querySelector('.bar-fill');
+        var cells = el.classList.contains('cells') ? el.children : null;
+        var label = fill ? el.querySelector('[data-val]') : cells ? null : el;
+        var max = Number(el.getAttribute('data-max'));
+        var s = { v: fill || cells ? 0 : at(0) };
+        var render = function () {
+          if (label) label.textContent = s.v.toLocaleString('ko-KR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+          if (fill) gsap.set(fill, { scaleX: s.v / max });
+          if (cells) for (var i = 0; i < cells.length; i++) cells[i].classList.toggle('is-on', i < Math.round(s.v));
+        };
+        var good = fill && el.hasAttribute('data-good');
+        if (good) tl.set(fill, { backgroundColor: color.stop }, 0);
+
+        tl.to(s, { v: at(0), duration: MOVE, ease: 'power2.inOut', onUpdate: render }, 0);
+        for (var k = 1; k < n; k++) {
+          if (at(k) === at(k - 1)) continue;
+          tl.to(s, { v: at(k), duration: MOVE, ease: 'power2.inOut', onUpdate: render }, k * STEP);
+          if (good) { tl.to(fill, { backgroundColor: color.go, duration: MOVE }, k * STEP); good = false; }
+        }
+      });
+      tl.to({}, { duration: 0.01 }, n * STEP);
+
+      sec.classList.add('is-story');
+      var play = function () { tl.restart(); };
+      sec.addEventListener('tab:show', play);
+      offs.push(function () {
+        sec.removeEventListener('tab:show', play);
+        sec.classList.remove('is-story');
+        tl.progress(1).kill();
+        steps.forEach(function (step) { step.classList.remove('is-active', 'is-done'); });
+      });
+    });
+    return function () { offs.forEach(function (off) { off(); }); };
+  }
+
   // ---------- 3) 버튼이 커서 쪽으로 살짝 끌려온다 (화면당 1~2개만) ----------
   function magnetic() {
     var offs = [];
@@ -261,10 +321,12 @@
       intro();
       chapters();
       var offLatency = latencyStory();
+      var offStories = stories();
       var offMagnetic = window.matchMedia('(hover: hover) and (pointer: fine)').matches ? magnetic() : null;
       return function () {
         if (offScroll) offScroll();
         if (offLatency) offLatency();
+        if (offStories) offStories();
         if (offMagnetic) offMagnetic();
       };
     });

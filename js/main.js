@@ -146,4 +146,20 @@
 
   var gridCanvas = document.querySelector('[data-tps-grid]');
   if (gridCanvas && gridCanvas.getContext) window.tpsGrid = TpsGrid(gridCanvas);
+
+  // ---------- 전후 비교 막대·칸: 마지막 값으로 그려 둔다 (motion.js가 탭을 열 때 처음부터 재생) ----------
+  // data-seq는 단계별 값, data-max는 막대 끝(= 개선 전) 값, 칸은 data-total개
+  document.querySelectorAll('[data-seq]').forEach(function (el) {
+    var seq = el.getAttribute('data-seq').split(' ').map(Number);
+    var last = seq[seq.length - 1];
+    var fill = el.querySelector('.bar-fill');
+    if (fill) fill.style.transform = 'scaleX(' + last / Number(el.getAttribute('data-max')) + ')';
+    if (el.classList.contains('cells')) {
+      for (var i = 0; i < Number(el.getAttribute('data-total')); i++) {
+        var cell = document.createElement('i');
+        if (i < last) cell.className = 'is-on';
+        el.appendChild(cell);
+      }
+    }
+  });
 })();

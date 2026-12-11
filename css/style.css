@@ -679,12 +679,12 @@ html.lenis, html.lenis body { height: auto; }
 .step p { grid-column: 2; color: var(--ink-2); font-size: 15.5px; line-height: 1.6; }
 
 /* 탭을 열어 과정을 재생할 때만 단계 강조를 켠다 */
-.latency.is-story .step { color: var(--ink-2); }
-.latency.is-story .step::before { color: var(--line-2); }
-.latency.is-story .step.is-done::before { color: var(--ink-2); }
-.latency.is-story .step.is-active { color: var(--ink); }
-.latency.is-story .step.is-active::before { color: var(--go); }
-.latency.is-story .step::after {
+.is-story .step { color: var(--ink-2); }
+.is-story .step::before { color: var(--line-2); }
+.is-story .step.is-done::before { color: var(--ink-2); }
+.is-story .step.is-active { color: var(--ink); }
+.is-story .step.is-active::before { color: var(--go); }
+.is-story .step::after {
   content: "";
   position: absolute;
   left: -14px; top: 14px; bottom: 14px;
@@ -694,7 +694,7 @@ html.lenis, html.lenis body { height: auto; }
   transform: scaleY(0);
   transition: transform .35s cubic-bezier(.2, .8, .2, 1);
 }
-.latency.is-story .step.is-active::after { transform: scaleY(1); }
+.is-story .step.is-active::after { transform: scaleY(1); }
 
 .latency-source { margin-top: 18px; color: var(--ink-2); font-size: 14px; }
 .latency-source a { font-weight: 650; text-underline-offset: 4px; }
@@ -746,6 +746,75 @@ html.lenis, html.lenis body { height: auto; }
 .viz-hint { margin-left: 6px; color: var(--ink-2); font-size: 12.5px; font-weight: 500; }
 .bar-size { transform: scaleX(.59); }
 .tps-grid { display: block; width: 100%; aspect-ratio: 4.5 / 1; margin-top: 10px; }
+
+/* ---------- 전후 비교 막대 (pAIr·청년핏, 탭을 열 때 재생) ---------- */
+.ticket-cover-shot { aspect-ratio: 16 / 9; background: var(--paper); border-bottom: 1px solid var(--line); }
+.ticket-cover-shot img { object-position: top center; }
+.story-visual .metric-value { font-size: clamp(72px, 8vw, 120px); }
+.cells {
+  display: grid;
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  gap: 4px;
+  margin: 18px 0 30px;
+}
+.cells i { aspect-ratio: 1; border-radius: 3px; background: var(--shade); transition: background-color .15s; }
+.cells i.is-on { background: var(--go); }
+.cmp-title { margin-top: 26px; }
+.cmp { display: grid; gap: 14px; }
+.cmp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 6px;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 650;
+}
+.cmp-val { flex: none; color: var(--ink-2); font-size: 13px; }
+.cmp-val b, .cmp-num {
+  color: var(--ink);
+  font-family: var(--num);
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.cmp-val s { margin-left: 6px; font-size: 12.5px; }
+.cmp-row .bar-fill { transform: none; }
+.cmp-row.is-over .bar-fill { background: var(--stop); }
+.cmp-alt .bar-fill { background: var(--line-2); }
+.cmp-alt .cmp-num { color: var(--ink-2); }
+.cmp-target { position: relative; }
+.cmp-target .bar { position: relative; overflow: visible; }
+.cmp-target .bar::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--target) * 100%);
+  top: -4px; bottom: -4px;
+  width: 2px;
+  background: var(--ink);
+}
+.cmp-target .bar-fill { border-radius: var(--r-pill); }
+.cmp-pairs { gap: 18px; }
+.cmp-group { display: grid; gap: 6px; }
+.cmp-group-h { color: var(--ink); font-size: 14px; font-weight: 700; }
+.cmp-group-h span { margin-left: 4px; color: var(--ink-2); font-weight: 500; }
+.cmp-pairs .cmp-row { display: grid; grid-template-columns: minmax(0, 1fr) 3.2em; align-items: center; gap: 10px; }
+.cmp-pairs .cmp-num { font-size: 16px; text-align: right; }
+.key { display: inline-block; width: 10px; height: 10px; margin: 0 4px 0 8px; border-radius: 2px; background: var(--line-2); vertical-align: -1px; }
+.key-go { background: var(--go); }
+
+.story-more { margin-top: clamp(36px, 5vw, 56px); padding-top: clamp(28px, 4vw, 40px); border-top: 1px solid var(--line); }
+.story-more-h { font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+.story-more-lede { max-width: 46em; margin: 6px 0 22px; color: var(--ink-2); font-size: 15.5px; }
+
+.fig-shot { margin-top: 20px; max-width: 760px; }
+.shot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.shot { margin: 0; }
+.shot .fig { margin: 0; aspect-ratio: 4 / 3; }
+.shot .fig img { object-fit: cover; object-position: top center; }
+.shot figcaption { margin-top: 12px; color: var(--ink-2); font-size: 14px; line-height: 1.55; }
+.shot figcaption b { display: block; color: var(--ink); font-size: 15px; }
 
 /* ---------- incidents ---------- */
 .incident-list {
@@ -926,7 +995,8 @@ html.lenis, html.lenis body { height: auto; }
 
   .latency-inner,
   .case { grid-template-columns: minmax(0, 1fr); }
-  .latency-visual { order: -1; } /* 탭을 열면 재생되는 그래프가 먼저 보이게 */
+  .latency-visual, .story-visual { order: -1; } /* 탭을 열면 재생되는 그래프가 먼저 보이게 */
+  .shot-grid { grid-template-columns: minmax(0, 1fr); }
   .nav-wide { display: none; }
 }
 
@@ -981,6 +1051,10 @@ html.lenis, html.lenis body { height: auto; }
   /* grid 카드는 쪽을 넘길 때 통째로 밀려 빈 칸이 생기므로 블록으로 쌓는다 */
   .ticket { display: block; }
   .list-2col { columns: auto; }
-  .step, .incident, .spec-table tr, .incident-dl div, .stub-dl > div { break-inside: avoid; }
+  .step, .incident, .spec-table tr, .incident-dl div, .stub-dl > div, .story-visual, .cmp, .shot { break-inside: avoid; }
+  .story-visual .metric-value { font-size: 56px; }
+  .story-visual { order: 0 !important; margin-top: 8px; }
+  .cells { grid-template-columns: repeat(30, minmax(0, 1fr)); margin-bottom: 20px; }
+  .shot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   h2, h3, h4 { break-after: avoid; }
 }
