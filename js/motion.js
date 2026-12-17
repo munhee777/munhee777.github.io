@@ -146,8 +146,9 @@
   // ---------- 장 제목과 프로젝트 블록 ----------
   // 숨은 탭 안의 티켓은 화면에 들어오는 순간이 없으므로, 탭 묶음 전체를 한 장으로 인쇄한다
   function chapters() {
-    revealTitles(['about-title', 'jeju-title', 'pair-title', 'youthmate-title', 'contact-title']);
-    printTickets('[data-tabs], #youthmate .ticket');
+    // 프로젝트는 골라야 열리므로(숨은 패널은 스크롤로 들어올 일이 없다) 처음 보이는 제주 야호까지만 건다
+    revealTitles(['about-title', 'projects-title', 'jeju-title', 'contact-title']);
+    printTickets('#jeju .tabs-block');
 
     var cover = document.querySelector('.ticket-cover img');
     if (cover) {
@@ -171,7 +172,7 @@
     var sizeEl = sec.querySelector('[data-size]');
     var sizeBar = sec.querySelector('[data-size-bar]');
     var tpsEl = sec.querySelector('[data-tps]');
-    var color = { go: cssColor('--go', '#2440FF'), stop: cssColor('--stop', '#E23A2B') };
+    var color = { get go() { return cssColor('--go', '#0B7A55'); }, get stop() { return cssColor('--stop', '#D9381E'); } };
     var FULL_MS = 5200, FULL_KB = 232, PER_CELL = 6; // 막대 끝 = 캐시 없음 5.2초 / 처음 응답 232KB, 격자 칸 하나 = 초당 6건
     var s = { ms: 5200, tps: 184, kb: 232 };
 
@@ -223,7 +224,7 @@
   // 단계 하나 = 1.1초. 막대와 칸은 0에서 시작해 첫 값까지 차오르고, 숫자는 첫 값에서 시작한다.
   function stories() {
     var offs = [];
-    var color = { go: cssColor('--go', '#2440FF'), stop: cssColor('--stop', '#E23A2B') };
+    var color = { get go() { return cssColor('--go', '#0B7A55'); }, get stop() { return cssColor('--stop', '#D9381E'); } };
     var STEP = 1.1, MOVE = 0.9;
 
     gsap.utils.toArray('[data-story]').forEach(function (sec) {

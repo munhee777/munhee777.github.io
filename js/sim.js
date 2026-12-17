@@ -55,6 +55,7 @@
     C.goSoft = v('--go-soft', '#E6EAFF');
     C.stop = v('--stop', '#E23A2B');
     C.card = v('--card', '#FFFFFF');
+    C.onGo = v('--on-go', '#FFFFFF');
     C.font = getComputedStyle(document.body).fontFamily;
   }
   readColors();
@@ -619,7 +620,7 @@
       ctx.font = '700 ' + Math.round(Math.max(10, Math.min(13, h * 0.32))) + 'px ' + C.font;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = rm.count === 0 ? C.ink3 : '#fff';
+      ctx.fillStyle = rm.count === 0 ? C.ink3 : C.onGo;
       ctx.fillText(over ? (100 + k + 1) + ' ×' + rm.count : String(100 + k + 1), rm.x, rm.y + 0.5);
     });
     var rb = G.roomsBox;
@@ -735,6 +736,7 @@
       last = 0;
     }, { threshold: 0.05 }).observe(stage);
   }
+  window.addEventListener('theme:change', function () { readColors(); draw(); });
   reduceMQ.addEventListener('change', function (e) { reduce = e.matches; });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { readColors(); draw(); });
 

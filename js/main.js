@@ -48,7 +48,8 @@
 
   // ---------- 프로젝트 안의 탭 (좌우 화살표로도 이동) ----------
   document.querySelectorAll('[data-tabs]').forEach(function (wrap) {
-    var tabs = Array.prototype.slice.call(wrap.querySelectorAll('[role="tab"]'));
+    // 프로젝트 묶음 안에 각 프로젝트의 탭 묶음이 또 있으므로, 이 묶음에 바로 속한 탭만 고른다
+    var tabs = Array.prototype.slice.call(wrap.querySelectorAll('[role="tab"]')).filter(function (t) { return t.closest('[data-tabs]') === wrap; });
     function select(tab) {
       tabs.forEach(function (t) {
         var on = t === tab;
@@ -127,6 +128,7 @@
     readColors();
     if ('ResizeObserver' in window) new ResizeObserver(function () { draw(); }).observe(canvas);
     draw();
+    window.addEventListener('theme:change', function () { readColors(); draw(); });
     return { draw: draw };
   }
 
@@ -143,6 +145,36 @@
       setTimeout(function () { button.textContent = label; }, 2000);
     });
   });
+
+  // ---------- 다크 / 라이트 ----------
+  // 첫 값은 index.html 맨 위 스크립트가 정했다(저장한 값 → 기기 설정 순). 여기서는 바꾸기만 한다.
+  var themeRoot = document.documentElement;
+  var themeBtn = document.querySelector('[data-theme-toggle]');
+  function applyTheme(theme, save) {
+    themeRoot.setAttribute('data-theme', theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#090C10' : '#EFEDE6');
+    if (themeBtn) themeBtn.setAttribute('aria-checked', String(theme === 'dark'));
+    if (save) { try { localStorage.setItem('theme', theme); } catch (e) { /* 저장 못 해도 이번 방문엔 적용된다 */ } }
+    window.dispatchEvent(new CustomEvent('theme:change'));
+  }
+  if (themeBtn) {
+    themeBtn.setAttribute('aria-checked', String(themeRoot.getAttribute('data-theme') === 'dark'));
+    themeBtn.addEventListener('click', function () {
+      themeRoot.classList.add('theme-anim');
+      applyTheme(themeRoot.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
+      setTimeout(function () { themeRoot.classList.remove('theme-anim'); }, 400);
+    });
+  }
+  // 저장한 선택이 없으면 기기의 다크 모드 설정을 따라간다
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+    var saved; try { saved = localStorage.getItem('theme'); } catch (err) { /* 무시 */ }
+    if (!saved) applyTheme(e.matches ? 'dark' : 'light', false);
+  });
+  // 인쇄는 늘 라이트로
+  var beforePrint = null;
+  window.addEventListener('beforeprint', function () { beforePrint = themeRoot.getAttribute('data-theme'); themeRoot.setAttribute('data-theme', 'light'); });
+  window.addEventListener('afterprint', function () { if (beforePrint) themeRoot.setAttribute('data-theme', beforePrint); beforePrint = null; });
 
   var gridCanvas = document.querySelector('[data-tps-grid]');
   if (gridCanvas && gridCanvas.getContext) window.tpsGrid = TpsGrid(gridCanvas);
