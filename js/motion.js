@@ -149,16 +149,6 @@
     // 프로젝트는 골라야 열리므로(숨은 패널은 스크롤로 들어올 일이 없다) 처음 보이는 제주 야호까지만 건다
     revealTitles(['about-title', 'projects-title', 'jeju-title', 'contact-title']);
     printTickets('#jeju .tabs-block');
-
-    var cover = document.querySelector('.ticket-cover img');
-    if (cover) {
-      gsap.set(cover, { scale: 1.14 });
-      gsap.fromTo(cover, { yPercent: -6 }, {
-        yPercent: 6,
-        ease: 'none',
-        scrollTrigger: { trigger: '.ticket-cover', start: 'top bottom', end: 'bottom top', scrub: true },
-      });
-    }
   }
 
   // ---------- 2) 성능 개선: 탭을 열 때마다 과정을 재생 ----------
