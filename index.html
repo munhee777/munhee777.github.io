@@ -772,6 +772,17 @@
                 </div>
               </div>
             </div>
+
+            <div class="story-more">
+              <h4 class="story-more-h">AI 검색이 몰리면 사이트 전체가 멈추던 문제</h4>
+              <dl class="incident-dl">
+                <div><dt class="k-problem">문제</dt><dd>AI 검색 10건이 겹치자 검색이 모두 실패했습니다. AI와 상관없는 정책 목록도 30초를 기다리다 500 오류로 끝났습니다.</dd></div>
+                <div><dt class="k-cause">원인</dt><dd>Spring Boot 기본값인 open-in-view 때문에 요청이 끝날 때까지 DB 연결을 쥐고 있었습니다. 그 상태에서 MyBatis 조회가 연결을 하나 더 요구해, 10개뿐인 연결을 서로 기다리다 멈췄습니다.</dd></div>
+                <div><dt class="k-fix">해결</dt><dd>open-in-view를 꺼서 트랜잭션이 끝나면 연결을 바로 돌려주게 했습니다. 연결 수를 늘리면 멈추는 시점만 늦춰지므로 그대로 두고, 연결을 3개로 줄여 동시에 요청하는 테스트를 추가했습니다.</dd></div>
+                <div><dt class="k-result">결과</dt><dd>같은 조건에서 AI 검색 10건이 최대 1.3초 안에 모두 성공했고, 정책 목록은 0.9초에 열렸습니다. 20건이 겹쳐도 모두 성공했습니다.</dd></div>
+              </dl>
+              <p class="latency-source">로컬 환경에서 수정 전후를 번갈아 한 번씩 잰 값입니다. 임베딩은 가짜 서버로 대신해 실제 OpenAI 응답 시간은 빠져 있습니다. <a href="https://github.com/munhee777/youthmate/blob/main/docs/portfolio/performance/2026-12-23-ai-search-connection-pool/README.md" target="_blank" rel="noreferrer">측정 기록</a></p>
+            </div>
           </div>
 
           <div class="tab-panel panel-card" id="youth-search" role="tabpanel" aria-labelledby="youth-tab-search" tabindex="0" hidden data-story>
