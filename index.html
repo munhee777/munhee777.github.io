@@ -263,7 +263,7 @@
               <li>토스 결제 승인</li>
               <li>예약 확정 · 15분 안에 미결제면 해제</li>
             </ol>
-            <p class="arch-note">Testcontainers(Oracle·Redis)로 위 흐름을 통합 테스트하고, k6로 동시 1,000건을 보내 다시 쟀습니다.</p>
+            <p class="arch-note">Testcontainers(Oracle·Redis)로 위 흐름을 통합 테스트하고, JUnit 부하 테스트로 예약 1,000건을 동시에 실행해 다시 쟀습니다.</p>
           </div>
 
           <div class="tab-panel panel-card" id="jeju-lock" role="tabpanel" aria-labelledby="jeju-tab-lock" tabindex="0" hidden>
